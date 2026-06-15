@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Notes Hub | Actualizaciones en Tiempo Real</title>
+    <meta name="description" content="Sigue las últimas novedades, características, cambios y correcciones de Google Cloud BigQuery. Selecciona y comparte actualizaciones directamente en Twitter/X.">
+    
+    <!-- Google Fonts: Plus Jakarta Sans for Premium Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <!-- Background Animated Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- HEADER -->
+        <header class="app-header">
+            <div class="brand-logo">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-database animate-pulse"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>BigQuery Releases</h1>
+                    <p class="subtitle">Hub de Novedades y Compartido Social</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <span id="cache-indicator" class="cache-badge" title="Estado de la caché">
+                    <i class="fa-solid fa-clock"></i> <span id="last-updated-text">Actualizando...</span>
+                </span>
+                <button id="btn-refresh" class="btn btn-primary" aria-label="Actualizar notas de lanzamiento">
+                    <i id="refresh-icon" class="fa-solid fa-rotate-right"></i>
+                    <span>Actualizar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- STATS SECTION -->
+        <section class="stats-container" aria-label="Estadísticas rápidas">
+            <div class="stat-card" id="stat-total">
+                <span class="stat-value">0</span>
+                <span class="stat-label">Total Actualizaciones</span>
+            </div>
+            <div class="stat-card" id="stat-features">
+                <span class="stat-value" style="color: var(--color-feature)">0</span>
+                <span class="stat-label">Nuevas Características</span>
+            </div>
+            <div class="stat-card" id="stat-fixes">
+                <span class="stat-value" style="color: var(--color-fix)">0</span>
+                <span class="stat-label">Correcciones</span>
+            </div>
+            <div class="stat-card" id="stat-deprecations">
+                <span class="stat-value" style="color: var(--color-deprecation)">0</span>
+                <span class="stat-label">Deprecaciones / Notas</span>
+            </div>
+        </section>
+
+        <!-- CONTROLS: SEARCH, FILTER, VIEW SWITCH -->
+        <section class="controls-panel" aria-label="Filtros y Controles">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" placeholder="Buscar en actualizaciones..." aria-label="Buscar notas de lanzamiento">
+                <button id="search-clear" class="btn-clear" aria-label="Limpiar búsqueda" style="display: none;">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="filter-and-view">
+                <div class="filter-group" id="filter-types" aria-label="Filtrar por tipo">
+                    <button class="btn-filter active" data-type="all">Todos</button>
+                    <!-- Other filters will be inserted dynamically -->
+                </div>
+                
+                <div class="view-switch-container">
+                    <span class="view-label">Vista:</span>
+                    <div class="view-switch">
+                        <button id="view-grid" class="btn-view active" title="Vista Cuadrícula" aria-label="Vista Cuadrícula">
+                            <i class="fa-solid fa-grip"></i>
+                        </button>
+                        <button id="view-timeline" class="btn-view" title="Vista Línea de Tiempo" aria-label="Vista Línea de Tiempo">
+                            <i class="fa-solid fa-timeline"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- Loading Skeleton -->
+            <div id="loading-state" class="loading-state">
+                <div class="skeleton-grid">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-state" class="empty-state" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <h3>No se encontraron resultados</h3>
+                <p>Prueba ajustando los filtros de búsqueda o categoría.</p>
+                <button id="btn-reset-filters" class="btn btn-secondary">Limpiar Filtros</button>
+            </div>
+
+            <!-- Content Area (Grid/Timeline) -->
+            <div id="releases-container" class="releases-grid">
+                <!-- Dynamically filled with javascript -->
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="app-footer">
+            <p>&copy; 2026 BigQuery Release Notes Hub. Desarrollado con Flask y CSS Glassmorphism.</p>
+            <p class="source-info">Datos obtenidos del feed oficial de Google Cloud.</p>
+        </footer>
+    </div>
+
+    <!-- TWEET COMPOSER MODAL (GLASSMORPHIC) -->
+    <div id="tweet-modal" class="modal-overlay" aria-hidden="true" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modal-title"><i class="fa-brands fa-x-twitter"></i> Redactar Tweet</h2>
+                <button id="btn-close-modal" class="btn-close" aria-label="Cerrar modal">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Tweet Character Count Circular Progress Area -->
+                <div class="composer-container">
+                    <label for="tweet-textarea" class="sr-only">Contenido del Tweet</label>
+                    <textarea id="tweet-textarea" placeholder="¿Qué está pasando?" maxlength="280"></textarea>
+                    
+                    <div class="composer-meta">
+                        <div class="char-counter">
+                            <svg class="progress-ring" width="28" height="28">
+                                <circle class="progress-ring__circle-bg" stroke="#38444d" stroke-width="2" fill="transparent" r="12" cx="14" cy="14"/>
+                                <circle id="progress-circle" class="progress-ring__circle" stroke="var(--color-accent)" stroke-width="3" fill="transparent" r="11" cx="14" cy="14"/>
+                            </svg>
+                            <span id="char-count">280</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Origin Note Info Preview -->
+                <div class="note-preview-box">
+                    <div class="preview-badge" id="preview-type-badge">Feature</div>
+                    <div class="preview-date" id="preview-date-text">June 15, 2026</div>
+                    <p class="preview-text" id="preview-original-text">Original release content goes here...</p>
+                    <div class="preview-footer">
+                        <span class="preview-source"><i class="fa-solid fa-link"></i> docs.cloud.google.com</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button id="btn-cancel-tweet" class="btn btn-secondary">Cancelar</button>
+                <button id="btn-post-tweet" class="btn btn-twitter">
+                    <i class="fa-brands fa-x-twitter"></i>
+                    <span>Twittear</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
